@@ -42,6 +42,7 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14l4-4M7.5 10 5 12.5A4.6 4.6 0 0 0 11.5 19l2.5-2.5M10 7.5 12.5 5A4.6 4.6 0 0 1 19 11.5L16.5 14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></symbol>
 </svg>
 
 <a href="#contenu" class="skip">Aller au contenu</a>
@@ -74,10 +75,10 @@
 </header>
 <main id="contenu">
 <section class="hero" aria-label="Sélection d’œuvres" aria-roledescription="carrousel">
-    <a class="panorama" href="./tableaux/imgs/773.jpg" aria-label="Agrandir Les gorges de l&#x27;Orb, 1988" data-hero>
+    <a class="panorama" href="./tableaux/imgs/773.jpg" aria-label="Agrandir Les gorges de l’Orb, 1988" data-hero>
       <img src="./tableaux/imgs/773.jpg" width="1200" height="800" fetchpriority="high" alt="Une rivière bleue serpente entre les arbres au pied de falaises que le soleil éclaire par endroits.">
       <span class="hero-caption" aria-live="polite">
-        <span class="caption-text"><em>Les gorges de l'Orb</em>, 1988</span>
+        <span class="caption-text"><em>Les gorges de l’Orb</em>, 1988</span>
         <span class="round"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-expand"/></svg></span>
       </span>
     </a>
@@ -91,7 +92,19 @@
       <div class="slide-controls">
         <button type="button" class="round" aria-label="Œuvre précédente" title="Œuvre précédente" data-shift="-1"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-left"/></svg></button>
         <button type="button" class="round" aria-label="Œuvre suivante" title="Œuvre suivante" data-shift="1"><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-right"/></svg></button>
-        <div class="progress"><span id="number">01</span><span class="line" style="--p:16.666666666666668%"></span><span>06</span></div>
+        <div class="progress"><span id="number">01</span><div class="strokes" role="group" aria-label="Choisir une œuvre"><button data-index="0" style="--pigment:#526334;--shape:var(--touche0)"
+        aria-label="Afficher Les gorges de l’Orb, 1988"
+        aria-pressed="true" title="Les gorges de l’Orb"></button><button data-index="1" style="--pigment:#b34828;--shape:var(--touche1)"
+        aria-label="Afficher Chalutier aux filets rouges, 1993"
+        aria-pressed="false" title="Chalutier aux filets rouges"></button><button data-index="2" style="--pigment:#b26c16;--shape:var(--touche2)"
+        aria-label="Afficher La Roseraie – Atelier, 1986"
+        aria-pressed="false" title="La Roseraie – Atelier"></button><button data-index="3" style="--pigment:#bf6246;--shape:var(--touche3)"
+        aria-label="Afficher Le couchant sur la plaine, 1978"
+        aria-pressed="false" title="Le couchant sur la plaine"></button><button data-index="4" style="--pigment:#8b5881;--shape:var(--touche0)"
+        aria-label="Afficher Les « 4 heures » sous la véranda, 1994"
+        aria-pressed="false" title="Les « 4 heures » sous la véranda"></button><button data-index="5" style="--pigment:#285c89;--shape:var(--touche1)"
+        aria-label="Afficher L’étang de Thau, années 1990"
+        aria-pressed="false" title="L’étang de Thau"></button></div><span>06</span></div>
       </div>
     </div>
   </section>
@@ -141,7 +154,7 @@
       <span class="count">8 œuvres</span>
     </a><a class="theme" href="./tableaux-paysages-orb/index.html">
       <div class="theme-photo" style="--pos:50% 50%"><img src="./tableaux/imgs/156.jpg" width="1111" height="800" loading="lazy" decoding="async" alt=""></div>
-      <div class="theme-caption"><h3>Paysages des vallées de l&#x27;Orb et de l&#x27;Hérault</h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-ne"/></svg></div>
+      <div class="theme-caption"><h3>Paysages des vallées de l’Orb et de l’Hérault</h3><svg class="icon" width="22" height="22" aria-hidden="true"><use href="#i-ne"/></svg></div>
       <span class="count">14 œuvres</span>
     </a><a class="theme" href="./tableaux-paysages-beauce/index.html">
       <div class="theme-photo" style="--pos:50% 50%"><img src="./tableaux/imgs/566.jpg" width="1052" height="800" loading="lazy" decoding="async" alt=""></div>
@@ -171,20 +184,20 @@
         </div>
         <div class="pal-works" aria-live="polite"><div id="color-0" class="triptych" >
             <div class="triptych-art"><a href="./tableaux/imgs/1674.jpg" data-open="1674" style="--ratio:0.82667" >
-              <img src="./tableaux/imgs/1674.jpg" width="620" height="750" loading="lazy" decoding="async" alt="Un garçon en tee-shirt bleu est assis dans un fauteuil rouge, le regard tourné vers la gauche."><span class="color-label">Portrait d&#x27;un jeune garçon<small>années 1960</small></span></a><a href="./tableaux/imgs/1272.jpg" data-open="1272" style="--ratio:2.03625" >
-              <img src="./tableaux/imgs/1272.jpg" width="1629" height="800" loading="lazy" decoding="async" alt="Un chemin ocre suit la courbe de l’étang bleu jusqu’à une maison isolée devant les collines mauves."><span class="color-label">L&#x27;étang de Thau<small>années 1990</small></span></a><a href="./tableaux/imgs/366.jpg" data-open="366" style="--ratio:1.33000" >
-              <img src="./tableaux/imgs/366.jpg" width="1064" height="800" loading="lazy" decoding="async" alt="Sur un mur turquoise, une étoile de mer domine une étagère garnie de pots et d’une tasse rouge."><span class="color-label">Nature morte à l&#x27;étoile de mer<small>années 1980</small></span></a></div>
+              <img src="./tableaux/imgs/1674.jpg" width="620" height="750" loading="lazy" decoding="async" alt="Un garçon en tee-shirt bleu est assis dans un fauteuil rouge, le regard tourné vers la gauche."><span class="color-label">Portrait d’un jeune garçon<small>années 1960</small></span></a><a href="./tableaux/imgs/1272.jpg" data-open="1272" style="--ratio:2.03625" >
+              <img src="./tableaux/imgs/1272.jpg" width="1629" height="800" loading="lazy" decoding="async" alt="Un chemin ocre suit la courbe de l’étang bleu jusqu’à une maison isolée devant les collines mauves."><span class="color-label">L’étang de Thau<small>années 1990</small></span></a><a href="./tableaux/imgs/366.jpg" data-open="366" style="--ratio:1.33000" >
+              <img src="./tableaux/imgs/366.jpg" width="1064" height="800" loading="lazy" decoding="async" alt="Sur un mur turquoise, une étoile de mer domine une étagère garnie de pots et d’une tasse rouge."><span class="color-label">Nature morte à l’étoile de mer<small>années 1980</small></span></a></div>
             <p><strong>Bleus</strong> Du bleu vif du tee-shirt aux eaux de l’étang de Thau, puis au turquoise d’un mur.</p>
           </div><div id="color-1" class="triptych" hidden>
             <div class="triptych-art"><a href="./tableaux/imgs/384.jpg" data-open="384" style="--ratio:0.75625" >
               <img src="./tableaux/imgs/384.jpg" width="605" height="800" loading="lazy" decoding="async" alt="Une jeune fille en blanc et orange, les mains réunies sur les genoux, pose devant un feuillage dense."><span class="color-label">La jeune fille anglaise aux tilleuls<small>années 1970</small></span></a><a href="./tableaux/imgs/674.jpg" data-open="674" style="--ratio:1.36125" >
               <img src="./tableaux/imgs/674.jpg" width="1089" height="800" loading="lazy" decoding="async" alt="Une brouette chargée d’herbe repose entre deux arbres devant une maison au toit rouge."><span class="color-label">La brouette<small>1979</small></span></a><a href="./tableaux/imgs/1110.jpg" data-open="1110" style="--ratio:0.82875" >
-              <img src="./tableaux/imgs/1110.jpg" width="663" height="800" loading="lazy" decoding="async" alt="Des branches surplombent une rivière où les reflets bleu pâle se mêlent au vert des feuillages."><span class="color-label">Un cours d&#x27;eau<small>années 1990</small></span></a></div>
+              <img src="./tableaux/imgs/1110.jpg" width="663" height="800" loading="lazy" decoding="async" alt="Des branches surplombent une rivière où les reflets bleu pâle se mêlent au vert des feuillages."><span class="color-label">Un cours d’eau<small>années 1990</small></span></a></div>
             <p><strong>Verts</strong> Des feuillages derrière un modèle, de l’herbe dans une brouette, des reflets sur l’eau.</p>
           </div><div id="color-2" class="triptych" hidden>
             <div class="triptych-art"><a href="./tableaux/imgs/646.jpg" data-open="646" style="--ratio:0.83625" >
               <img src="./tableaux/imgs/646.jpg" width="669" height="800" loading="lazy" decoding="async" alt="Un adulte et un enfant entourent une table ronde que la lumière de la fenêtre colore de jaune."><span class="color-label">Au petit déjeuner<small>1959</small></span></a><a href="./tableaux/imgs/1953.jpg" data-open="1953" style="--ratio:1.19617" >
-              <img src="./tableaux/imgs/1953.jpg" width="750" height="627" loading="lazy" decoding="async" alt="Des bandes de vignes rouges et jaunes strient la vallée au pied d’une montagne violette."><span class="color-label">La vallée de l&#x27;Orb en automne<small>années 1990</small></span></a><a href="./tableaux/imgs/611.jpg" data-open="611" style="--ratio:0.81500" >
+              <img src="./tableaux/imgs/1953.jpg" width="750" height="627" loading="lazy" decoding="async" alt="Des bandes de vignes rouges et jaunes strient la vallée au pied d’une montagne violette."><span class="color-label">La vallée de l’Orb en automne<small>années 1990</small></span></a><a href="./tableaux/imgs/611.jpg" data-open="611" style="--ratio:0.81500" >
               <img src="./tableaux/imgs/611.jpg" width="652" height="800" loading="lazy" decoding="async" alt="De grandes fleurs jaunes et orangées jaillissent d’une cruche brune posée près d’un fruit vert."><span class="color-label">Dalhias et hélianthes<small>1960</small></span></a></div>
             <p><strong>Jaunes</strong> Le jaune éclaire une table, traverse la vallée de l’Orb et revient dans un bouquet.</p>
           </div><div id="color-3" class="triptych" hidden>
@@ -195,9 +208,9 @@
             <p><strong>Rouges</strong> Trois touches de rouge dans les géraniums, les filets d’un chalutier et les carreaux d’une nappe.</p>
           </div><div id="color-4" class="triptych" hidden>
             <div class="triptych-art"><a href="./tableaux/imgs/392.jpg" data-open="392" style="--ratio:0.82125" >
-              <img src="./tableaux/imgs/392.jpg" width="657" height="800" loading="lazy" decoding="async" alt="Un long reflet jaune traverse la chaussée mouillée entre des façades roses, sous un ciel violet."><span class="color-label">Nuit et pluie - Place St Médard<small>1968</small></span></a><a href="./tableaux/imgs/1130.jpg" data-open="1130" style="--ratio:1.44500" >
+              <img src="./tableaux/imgs/392.jpg" width="657" height="800" loading="lazy" decoding="async" alt="Un long reflet jaune traverse la chaussée mouillée entre des façades roses, sous un ciel violet."><span class="color-label">Nuit et pluie – Place St Médard<small>1968</small></span></a><a href="./tableaux/imgs/1130.jpg" data-open="1130" style="--ratio:1.44500" >
               <img src="./tableaux/imgs/1130.jpg" width="1156" height="800" loading="lazy" decoding="async" alt="Deux petites silhouettes longent le rivage sous un ciel tourmenté de gris, d’ocre et de mauve."><span class="color-label">Plage<small>années 1980</small></span></a><a href="./tableaux/imgs/1774.jpg" data-open="1774" style="--ratio:0.81200" >
-              <img src="./tableaux/imgs/1774.jpg" width="609" height="750" loading="lazy" decoding="async" alt="Au-delà d’une rambarde noire, les façades et le boulevard s’illuminent sous un ciel rouge, orange et violet."><span class="color-label">Le boulevard St-Germain et le chevet de St-Nicolas du Chardonnet<small>années 2000</small></span></a></div>
+              <img src="./tableaux/imgs/1774.jpg" width="609" height="750" loading="lazy" decoding="async" alt="Au-delà d’une rambarde noire, les façades et le boulevard s’illuminent sous un ciel rouge, orange et violet."><span class="color-label">Le boulevard St-Germain et le chevet de St‑Nicolas du Chardonnet<small>années 2000</small></span></a></div>
             <p><strong>Violets</strong> Les mauves d’un ciel parisien après la pluie font écho à ceux du rivage à Sète.</p>
           </div></div>
       </div>
@@ -212,17 +225,18 @@
       <a class="under" href="./apropos/index.html">Lire la biographie<svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-ne"/></svg></a>
     </div>
   </section>
-  <div class="wrap welcome"><p>Bienvenue sur le site du peintre Louis Peyré (1923–2012).
+</main>
+<footer class="footer"><div class="wrap">
+      <div class="foot-top">
+        <div class="foot-sign"><a class="brand" href="./index.html" aria-label="Louis Peyré, accueil"><img src="./assets/signature.svg" width="145" height="70" alt="L. Peyré"></a><p class="welcome">Bienvenue sur le site du peintre Louis Peyré (1923–2012).
 
 Vous y découvrirez une sélection de <a href="./tableaux/index.html">ses œuvres</a> et <a href="./apropos/index.html">sa biographie</a>.
 N'hésitez pas à <a href="./contact/index.html">nous contacter</a> si vous souhaitez plus de renseignements.</p></div>
-</main>
-<footer class="footer"><div class="wrap">
-      <div class="foot-top"><a class="brand" href="./index.html" aria-label="Louis Peyré, accueil"><img src="./assets/signature.svg" width="145" height="70" alt="L. Peyré"></a>
         <nav aria-label="Pied de page">
-          <a class="" href="./tableaux/index.html">Tableaux</a><a class="" href="./gravures/index.html">Gravures</a>
-          <a class="" href="./sculptures/index.html">Sculptures et poteries</a><a class="" href="./apropos/index.html">Biographie</a>
-          <a class="" href="./apropos/index.html#expositions">Expositions</a><a class="" href="./contact/index.html">Contact</a>
+          <div><a class="" href="./oeuvres/index.html">Toutes les œuvres</a><a class="" href="./tableaux/index.html">Tableaux</a>
+            <a class="" href="./gravures/index.html">Gravures</a><a class="" href="./sculptures/index.html">Sculptures et poteries</a></div>
+          <div><a class="" href="./en-regard/index.html">Peindre et graver</a><a class="" href="./apropos/index.html">Biographie</a>
+            <a class="" href="./apropos/index.html#expositions">Expositions</a><a class="" href="./contact/index.html">Contact</a></div>
         </nav>
         <a href="#haut" class="round" aria-label="Haut de page"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-up"/></svg></a>
       </div>

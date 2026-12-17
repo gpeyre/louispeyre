@@ -21,11 +21,13 @@ Vérifier dans **Settings → Pages** que la source choisie est **Deploy from a 
 - La collection comprend 147 tableaux répartis en 11 thèmes, 21 gravures et 8 sculptures ou poteries. Le tableau 433 et les pièces s1 à s8 portent leur référence faute de titre dans le catalogue.
 - Les rapprochements proposés dans « La palette de Louis Peyré » et « Peindre et graver », leurs commentaires et les descriptions accessibles sont des ajouts éditoriaux. Les textes de la biographie et des expositions sont repris du site d’origine, avec leur mention de licence CC BY 4.0. Cette mention concerne le texte de la page.
 - Les photographies des tableaux sont de Guillaume Bernard. Les images du site d’origine sont conservées sans réencodage. Le logotype est un dessin vectoriel inspiré de la signature visible sur *Les gorges de l’Orb*.
-- L’album indépendant de Louise Bonfils conserve ses 250 images et ses adresses historiques, dont `louise/target203.html` pour `203bis.jpg`. Chaque image dispose d’un texte alternatif et l’album propose sa propre recherche.
+- L’album indépendant de Louise Bonfils conserve ses 250 images et ses adresses historiques, dont `louise/target203.html` pour `203bis.jpg`. Chaque image dispose d’un texte alternatif. Une recherche dans cet album limite également la navigation entre les images et dans la visionneuse aux résultats trouvés.
 - Les fichiers anciens et hors catalogue restent à leurs adresses historiques dans `img/`, `tableaux/` et `matlab/`. Les sources des notices et les textes Markdown utiles restent à la racine et dans `_data/`.
 - La recherche et les favoris fonctionnent dans le navigateur. Les favoris sont propres à ce navigateur et à cette adresse du site. Il n’y a ni inscription ni service de mesure d’audience. Les anciennes bibliothèques jQuery et Bootstrap ont été retirées.
 
-## Visite au clavier
+## Visite
+
+Les six touches de couleur de l’accueil donnent directement accès aux six toiles du diaporama. Les flèches du clavier et un glissement du doigt changent également de toile. Dans les galeries, chaque rangée s’adapte aux proportions des œuvres, sans recadrage des images ni changement de l’ordre des notices. La molette et le geste de pincement permettent de zoomer sur un détail.
 
 Dans la visionneuse, les flèches gauche et droite changent d’œuvre. Les touches + et − règlent le zoom. Une fois l’image agrandie, les quatre flèches déplacent la vue. La touche 0 rétablit le cadrage initial, les touches Page précédente et Page suivante changent d’œuvre et Échap ferme la visionneuse.
 

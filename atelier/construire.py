@@ -28,6 +28,15 @@ def load_yaml(name):
 def clean(val):
     return html.unescape(str(val or '')).strip()
 
+def typeset(value):
+    """Typographie de présentation. Les notices YAML restent intactes."""
+    value = value.replace("'", "’").replace(' - ', ' – ').replace(' . ', '. ')
+    value = value.replace('St-Nicolas', 'St‑Nicolas')
+    return re.sub(r'"([^"]+)"', r'« \1 »', value)
+
+def dimensions(value):
+    return re.sub(r'(?<=\d)x(?=\d)', ' × ', value)
+
 def linked(string):
     # Le corpus d’origine utilise seulement les liens Markdown simples.
     return re.sub(r'\[([^\]]+)\]\(([^)]+)\)', r'<a href="\2">\1</a>', string)
@@ -91,13 +100,21 @@ def header(active):
   </div>
 </header>'''
 
-def footer():
+def welcome():
+    intro = text('index').replace('oeuvres','œuvres').replace('1923-2012','1923–2012')
+    for slug in ['tableaux','apropos','contact']:
+        intro=intro.replace('('+slug+'/)','('+page_url(slug)+')')
+    return '<p class="welcome">'+linked(intro)+'</p>'
+
+def footer(slug):
     return f'''<footer class="footer"><div class="wrap">
-      <div class="foot-top">{logo()}
+      <div class="foot-top">
+        <div class="foot-sign">{logo()}{welcome() if not slug else ''}</div>
         <nav aria-label="Pied de page">
-          {nav_link('tableaux','Tableaux',None)}{nav_link('gravures','Gravures',None)}
-          {nav_link('sculptures','Sculptures et poteries',None)}{nav_link('apropos','Biographie',None)}
-          {nav_link('apropos#expositions','Expositions',None)}{nav_link('contact','Contact',None)}
+          <div>{nav_link('oeuvres','Toutes les œuvres',None)}{nav_link('tableaux','Tableaux',None)}
+            {nav_link('gravures','Gravures',None)}{nav_link('sculptures','Sculptures et poteries',None)}</div>
+          <div>{nav_link('en-regard','Peindre et graver',None)}{nav_link('apropos','Biographie',None)}
+            {nav_link('apropos#expositions','Expositions',None)}{nav_link('contact','Contact',None)}</div>
         </nav>
         <a href="#haut" class="round" aria-label="Haut de page">{icon('up',20)}</a>
       </div>
@@ -108,7 +125,7 @@ def footer():
 
 names = {'gravures':'Gravures', 'sculptures':'Sculptures et poteries'}
 themes = load_yaml('galleries')
-paintings = {t['page']:t['name'] for t in themes}
+paintings = {t['page']:typeset(t['name']) for t in themes}
 galleries = {**paintings, **names}
 covers = {g['page']:str(g['img']) for g in themes}
 covers.update({'gravures':'2057','sculptures':'s8'})
@@ -124,6 +141,8 @@ for slug in galleries:
             w,h = photo.size
         works[key] = dict(id=key, name=clean(row['name']), date=clean(row['date']),size=clean(row['size']),
                           gallery=slug, width=w, height=h, alt=descriptions.get(key,''))
+        works[key]['label'] = typeset(works[key]['name'])
+        works[key]['format'] = dimensions(works[key]['size'])
         groups[slug].append(key)
 motifs = json.loads(read('motifs.json'))
 related = {pair[k]:pair['slug'] for pair in motifs for k in ('tableau','gravure')}
@@ -183,7 +202,7 @@ def page(slug, title, main, description='', picture='773', file=None):
 <main id="contenu">
 {main}
 </main>
-{footer()}
+{footer(slug)}
 {dialogs}
 </body>
 </html>
@@ -191,7 +210,7 @@ def page(slug, title, main, description='', picture='773', file=None):
     write(file, result.replace('@@', prefix or './'))
 
 def work_name(key):
-    return works[key]['name'] or f'Œuvre n° {key.upper()}'
+    return works[key]['label'] or f'Œuvre n° {key.upper()}'
 
 def work_photo(key, lazy=True, alt=True):
     item = works[key]
@@ -271,7 +290,7 @@ def parallels():
         photos = []
         for label, key in [('Tableau',a),('Gravure',b)]:
             w = works[key]
-            photos.append(f'''<figure>
+            photos.append(f'''<figure style="--aspect:{w["width"]/w["height"]:.6f}">
               <a class="detail" data-open="{key}" href="@@tableaux/imgs/{key}.jpg">
                 {work_photo(key, lazy=n>0)}<span class="round">{icon("expand",18)}</span>
               </a>
@@ -306,10 +325,12 @@ def parallels():
 
 def home():
     key=slides[0]
-    intro = text('index').replace('oeuvres','œuvres').replace('1923-2012','1923–2012')
-    for slug in ['tableaux','apropos','contact']:
-        intro=intro.replace('('+slug+'/)','('+page_url(slug)+')')
-    intro=linked(intro)
+    # Une teinte de chaque toile pour le sélecteur de l’accueil.
+    tints=['#526334','#b34828','#b26c16','#bf6246','#8b5881','#285c89']
+    markers=join(f'''<button data-index="{i}" style="--pigment:{tone};--shape:var(--touche{i%4})"
+        aria-label="Afficher {escape(work_name(ref))}, {escape(works[ref]['date'])}"
+        aria-pressed="{str(i==0).lower()}" title="{escape(work_name(ref))}"></button>'''
+        for i,(ref,tone) in enumerate(zip(slides,tints,strict=True)))
     return f'''<section class="hero" aria-label="Sélection d’œuvres" aria-roledescription="carrousel">
     <a class="panorama" href="@@tableaux/imgs/{key}.jpg" aria-label="Agrandir {escape(work_name(key))}, {escape(works[key]['date'])}" data-hero>
       {work_photo(key,False)}
@@ -328,7 +349,7 @@ def home():
       <div class="slide-controls">
         {button('left','Œuvre précédente','data-shift="-1"')}
         {button('right','Œuvre suivante','data-shift="1"')}
-        <div class="progress"><span id="number">01</span><span class="line" style="--p:{100/len(slides)}%"></span><span>{len(slides):02}</span></div>
+        <div class="progress"><span id="number">01</span><div class="strokes" role="group" aria-label="Choisir une œuvre">{markers}</div><span>{len(slides):02}</span></div>
       </div>
     </div>
   </section>
@@ -343,8 +364,7 @@ def home():
       <p>Au cours de sa longue vie, centrée sur sa femme et ses enfants, il peint et dessine quotidiennement, à Paris ou dans le sud.</p>
       {more('apropos','Lire la biographie')}
     </div>
-  </section>
-  <div class="wrap welcome"><p>{intro}</p></div>'''
+  </section>'''
 
 def lead(crumb,title,label=''):
     return f'''<div class="lead">
@@ -360,13 +380,19 @@ def gallery_index():
         {lead(nav_link("oeuvres","Œuvres",None),"Tableaux",f"{n_paintings} tableaux réunis en {len(paintings)} galeries thématiques.")}
         {more('en-regard','Peindre et graver')}
       </div>
-      <div class="index-themes">{join(thumb(slug, tag='h2', pos='50% 16%' if slug=='tableaux-portraits' else '50% 50%') for slug in paintings)}</div>
-      <div class="bottom-link">{more('oeuvres?galerie=tableaux','Voir tous les tableaux','primary','right')}</div>
+      <div class="index-themes">
+        {join(thumb(slug, tag='h2', pos={'tableaux-portraits':'50% 6%', 'tableaux-copies':'50% 14%', 'tableaux-famille':'50% 43%'}.get(slug,'50% 50%')) for slug in paintings)}
+        <div class="bottom-link"><a class="theme" href="{page_url('oeuvres?galerie=tableaux')}">
+          <div class="theme-photo salon">{join(work_photo(key,alt=False) for key in ['1682','611','1534'])}</div>
+          <div class="theme-caption"><h2>Voir tous les tableaux</h2>{icon('right',22)}</div>
+          <span class="count">{n_paintings} œuvres</span>
+        </a></div>
+      </div>
     </div>'''
 
 def card(key):
     work=works[key]
-    meta=' · '.join(filter(None,[work['date'],work['size']]))
+    meta=' · '.join(filter(None,[work['date'],work['format']]))
     return f'''<article class="card" data-id="{key}">
       <a data-open="{key}" href="@@tableaux/imgs/{key}.jpg">
         <div class="art">{work_photo(key)}</div>
@@ -399,13 +425,16 @@ def collection(slug):
     next_slug = list(galleries)[(list(galleries).index(slug)+1)%len(galleries)] if not is_all else ''
     after = f'''<div class="after-gallery">
       {more("oeuvres","Toutes les œuvres")}
-      {more(next_slug,escape(galleries[next_slug]),'under','right')}
+      <a class="next-collection" href="{page_url(next_slug)}">
+        <span><small>Galerie suivante</small><span>{escape(galleries[next_slug])}</span></span>
+        {work_photo(covers[next_slug],alt=False)}{icon('right',24)}
+      </a>
     </div>''' if next_slug else ''
     fav_note='Votre sélection est enregistrée dans ce navigateur.' if slug=='favoris' else ''
     lead_html = lead(crumb,title,fav_note)
     if slug == 'gravures':
         lead_html = f'''<div class="intro-pair">{lead_html}{more('en-regard','Peindre et graver')}</div>'''
-    return f'''<div class="wrap sub">
+    return f'''<div class="wrap sub collection">
       {lead_html}
       {'<noscript>Activez JavaScript pour consulter vos favoris.</noscript>' if is_all and slug=="favoris" else ""}
       <div class="catalog-tools enhanced">
@@ -473,7 +502,11 @@ def contact():
     return f'''<div class="wrap contact sub">
       <section>{lead('Contact','Nous écrire')}
       <p>{message}</p>
-      <a class="primary" href="{mail}">Envoyer un e-mail {icon('ne',19)}</a>
+      <div class="write-actions">
+        <a class="primary" href="{mail}">Envoyer un e-mail {icon('ne',19)}</a>
+        <button class="under enhanced" id="copy-addresses">Copier les adresses {icon('copy',17)}</button>
+      </div>
+      <p class="copy-status" role="status"></p>
       <div id="credits"><h2>Crédits photographiques</h2><p>{credits}</p></div></section>
       <figure><img src="@@img/ecriture-1.jpg" width="1180" height="502" alt="Détail d’un dessin représentant une enfant penchée sur sa feuille."></figure>
     </div>'''

@@ -11,7 +11,7 @@
   const isLouise = id => id.startsWith('louise-');
   const path = (id, dir = 'imgs') => isLouise(id) ? 'images/' + byId.get(id).name
     : root + 'tableaux/' + dir + '/' + id + '.jpg';
-  const artTitle = w => w.name || 'Œuvre n° ' + w.id.toUpperCase();
+  const artTitle = w => w.label || w.name || 'Œuvre n° ' + w.id.toUpperCase();
   const join = parts => parts.filter(Boolean).join(' · ');
   const count = n => n + (n > 1 ? ' œuvres' : ' œuvre');
   const pad = n => String(n).padStart(2, '0');
@@ -102,7 +102,7 @@
       label.textContent = artTitle(w);
       $('.caption-text',hero).replaceChildren(label, w.date ? ', ' + w.date : '');
       $('#number').textContent = pad(slide+1);
-      $('.line').style.setProperty('--p', (slide+1)*100/slides.length+'%');
+      $$('.strokes button').forEach((b,i)=>b.setAttribute('aria-pressed',i===slide));
     };
     img.src = path(w.id);
   }
@@ -110,6 +110,9 @@
     hero.dataset.visible = slides[0];
     hero.setAttribute('aria-label','Agrandir ' + $('.caption-text',hero).textContent);
     for (const b of $$('[data-shift]')) b.onclick = () => showSlide(slide + Number(b.dataset.shift));
+    for (const b of $$('.strokes button')) b.onclick = () => {
+      if (slide!==Number(b.dataset.index)) showSlide(Number(b.dataset.index));
+    };
     let first, dragged = false;
     hero.onpointerdown = e => {first = [e.clientX,e.clientY]; dragged = false;};
     hero.ondragstart = e => e.preventDefault();
@@ -195,6 +198,8 @@
     albumFilter.oninput=()=>filterPhotos();
     $('#clear-album').onclick=()=>{albumFilter.value='';filterPhotos();albumFilter.focus();};
   }
+  let albumSequence = album.map(w=>w.id);
+  let albumQuery = '';
   const louiseLink = $('.louise-big');
   function nextPhoto(dir) {
     const control = $('.step-louise').children[dir<0 ? 1 : 3];
@@ -204,10 +209,28 @@
     louiseLink.dataset.open='louise-'+louiseLink.dataset.louise;
     const term = new URLSearchParams(location.search).get('album');
     if (term) {
-      const back=$('.louise-label a');
-      const target=new URL(back.href);
-      target.searchParams.set('album',term);
-      back.href=target.href;
+      const parts=plainText(term).split(/\s+/);
+      const subset=album.filter(w=>{
+        const text=plainText(w.alt+' '+w.name);
+        return parts.every(part=>text.includes(part));
+      }).map(w=>w.id);
+      const pos=subset.indexOf(louiseLink.dataset.open);
+      if (pos>=0) {
+        albumSequence=subset;
+        albumQuery='?'+new URLSearchParams({album:term});
+        $('.louise-label a').href=href('louise')+albumQuery+'#photo-'+louiseLink.dataset.louise;
+        $('.louise-index small').textContent=(pos+1)+' / '+subset.length;
+        const controls=Array.from($('.step-louise').children);
+        [0,pos-1,null,pos+1,subset.length-1].forEach((to,i)=>{
+          if (to===null) return;
+          const enabled=subset[to] && to!==pos;
+          const item=document.createElement(enabled?'a':'span');
+          if (enabled) item.href='target'+subset[to].slice(7)+'.html'+albumQuery;
+          else item.setAttribute('aria-disabled','true');
+          item.append(...controls[i].childNodes);
+          controls[i].replaceWith(item);
+        });
+      }
     }
     let start;
     louiseLink.addEventListener('touchstart',e=>{
@@ -224,6 +247,18 @@
       start=null;
     });
   }
+
+  const copyAddresses = $('#copy-addresses');
+  if (copyAddresses) copyAddresses.onclick = async () => {
+    const emails = $('.write-actions a').getAttribute('href').slice(7).split(',').join(', ');
+    const status = $('.copy-status');
+    try {
+      await navigator.clipboard.writeText(emails);
+      status.textContent = 'Les deux adresses ont été copiées.';
+    } catch {
+      status.textContent = emails;
+    }
+  };
 
   // Sélection locale
   const saveKey = 'louis-peyre.favoris.v1';
@@ -277,7 +312,76 @@
   const cards = $$('.card[data-id]');
   const fields = {q:$('#query'),galerie:$('#theme'),periode:$('#period'),tri:$('#order')};
   let shown = [];
+  // Adapter chaque rangée au format des œuvres sans les rogner ni en modifier l’ordre.
+  let previousWidth = 0;
+  function hangGallery() {
+    if (!catalog || catalog.hidden) return;
+    const items = $$('.card:not([hidden])',catalog);
+    const width = catalog.getBoundingClientRect().width;
+    if (!width || !items.length) return;
+    previousWidth=width;
+    const gap = parseFloat(getComputedStyle(catalog).columnGap);
+    const limit = width<315 ? 1 : width<610 ? 2 : width<885 ? 3 : width<1110 ? 4 : 5;
+    const aim = width / (limit<3 ? limit : limit===3 ? 2.85 : limit===4 ? 3.35 : 4.05);
+    const ratios = items.map(card=>{
+      const w=byId.get(card.dataset.id);
+      return w.width/w.height;
+    });
+    const target = Array(items.length+1).fill(Infinity);
+    const next = [];
+    target[items.length]=0;
+    // Répartir les formats verticaux et horizontaux en minimisant les écarts de hauteur.
+    for (let i=items.length-1;i>=0;i--) {
+      let sum=0;
+      for(let n=1;n<=Math.min(limit,items.length-i);n++){
+        sum+=ratios[i+n-1];
+        const h=(width-gap*(n-1))/sum;
+        const last=i+n===items.length;
+        const delta=Math.log(h/aim);
+        const orphan = n===1 && limit>1 && items.length>1;
+        const score=target[i+n] + delta*delta*(last && delta>0 ? .4 : 1)
+          + (orphan ? (last ? .36 : 3) : 0);
+        if(score<target[i]){target[i]=score;next[i]=n;}
+      }
+    }
+    catalog.classList.add('hung');
+    for(let i=0;i<items.length;){
+      const n=next[i], row=ratios.slice(i,i+n);
+      const space=width-gap*(n-1)-.2;
+      const minWidth=Math.min(space/n,limit===2 ? Math.min(space*.415,165) : 186);
+      const cap = limit===1 ? width*1.35 : aim*(limit===2 ? 1.18 : 1.32);
+      let h=Math.min(cap,space/row.reduce((a,b)=>a+b,0));
+      // Réserver assez de largeur pour les titres des portraits très étroits.
+      const narrow = new Set();
+      for (;;) {
+        const old=narrow.size;
+        row.forEach((r,j)=>{if(r*h<minWidth)narrow.add(j);});
+        if(old===narrow.size || narrow.size===n)break;
+        const remaining=row.reduce((acc,r,j)=>acc+(narrow.has(j)?0:r),0);
+        h=Math.min(cap,(space-minWidth*narrow.size)/remaining);
+      }
+      row.forEach((ratio,j)=>{
+        const card=items[i+j];
+        const w=limit===1 ? space : Math.max(minWidth,h*ratio);
+        card.style.setProperty('--frame',w+'px');
+        card.style.setProperty('--height',Math.min(h,w/ratio)+'px');
+      });
+      i+=n;
+    }
+  }
+  if (catalog) {
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(entries=>{
+        if(Math.abs(entries[0].contentRect.width-previousWidth)>.2)hangGallery();
+      }).observe(catalog);
+    } else window.addEventListener('resize',hangGallery);
+  }
+
+
   function filterCatalog(sync = true) {
+    const tools = $('.catalog-tools');
+    const pinned = sync && !tools.hidden && tools.getBoundingClientRect().top<=1
+      && getComputedStyle(tools).position==='sticky';
     const category = fields.galerie?.value;
     const decade = fields.periode?.value;
     const sort = fields.tri.value;
@@ -309,10 +413,17 @@
     shown=newOrder;
     $('#total').textContent = count(shown.length);
     catalog.hidden = !shown.length;
+    hangGallery();
     const empty = $('.empty');
     empty.hidden = Boolean(shown.length);
     const none = isSelection && !saved.size;
-    $('.catalog-tools').hidden = none;
+    tools.hidden = none;
+    if (pinned && !none) {
+      // Repartir du début des résultats, même si la barre de tri est fixée.
+      const offset=catalog.hidden ? $('.empty').getBoundingClientRect().top : catalog.getBoundingClientRect().top;
+      const line=offset-parseFloat(getComputedStyle(tools).marginBottom)-tools.offsetHeight;
+      window.scrollBy({top:line,behavior:'instant'});
+    }
     $('h2',empty).textContent = none ? 'Votre sélection est vide' : 'Aucune œuvre trouvée';
     $('p',empty).textContent = none ? 'Touchez le cœur à côté d’une œuvre pour la retrouver ici.' : 'Essayez un autre mot ou une autre période.';
     $('#reset').hidden = none;
@@ -399,8 +510,8 @@
   let timer;
   function notify(message) {
     clearTimeout(timer);
-    $('.toast').textContent = message;
-    timer = setTimeout(()=>$('.toast').textContent='',3500);
+    $('.toast',viewer).textContent = message;
+    timer = setTimeout(()=>$('.toast',viewer).textContent='',3500);
   }
   function transform(z=zoom, nx=x, ny=y) {
     zoom=Math.min(5,Math.max(1,z));
@@ -425,10 +536,9 @@
     $('#art-name').textContent=artTitle(w);
     const where = document.createElement('a');
     const albumView = isLouise(id);
-    where.href = albumView ? href('louise')+'#photo-'+id.slice(7) : href(w.gallery);
+    where.href = albumView ? href('louise')+(albumSequence.includes(id) ? albumQuery : '')+'#photo-'+id.slice(7) : href(w.gallery);
     where.textContent = albumView ? 'Louise Bonfils · Vignettes' : galleries[w.gallery];
-    if (albumView && id===louiseLink?.dataset.open) where.href=$('.louise-label a').href;
-    const info = join([w.date,w.size]);
+    const info = join([w.date,w.format || w.size]);
     $('.art-info').replaceChildren(where,info ? ' · '+info : '');
     if (related[id] && !motif) {
       const compare=document.createElement('a');
@@ -442,8 +552,12 @@
     btn.dataset.save=albumView ? '' : id;
     if (!albumView) markSaved(btn);
     $$('[data-step]').forEach(b=>b.hidden=sequence.length<2);
-    $('.toast').textContent='';
+    $('.toast',viewer).textContent='';
     transform(1,0,0);
+    if (viewer.open && !motion.matches && large.animate) {
+      large.getAnimations().forEach(a=>a.cancel());
+      large.animate([{opacity:.55},{opacity:1}],{duration:225,easing:'ease-out'});
+    }
     if (sequence.length>1) {
       const preload = new Image();
       preload.src = path(sequence[wrap(sequence.indexOf(id)+1,sequence.length)]);
@@ -451,7 +565,7 @@
   }
   function openWork(id,list,fromURL=false) {
     if (!byId.has(id)) return;
-    if (isLouise(id)) sequence = album.map(w=>w.id);
+    if (isLouise(id)) sequence = albumSequence.includes(id) ? albumSequence : album.map(w=>w.id);
     else if (list && list.includes(id)) sequence=list;
     else sequence = works.filter(w => w.gallery === byId.get(id).gallery).map(w=>w.id);
     if (!viewer.open) {
@@ -466,9 +580,13 @@
     display(sequence[wrap(sequence.indexOf(current)+n,sequence.length)]);
     changeAddress('#oeuvre-'+current);
   }
-  function closeWork() {
+  function dismissViewer() {
     if (hero && sequence === slides && hero.dataset.visible !== current) showSlide(slides.indexOf(current));
     viewer.close();
+    pointers.clear();
+  }
+  function closeWork() {
+    dismissViewer();
     if (history.state?.lightbox) history.back();
     else {
       const url = new URL(location.href);
@@ -484,7 +602,7 @@
       const context=ids === 'slides' ? slides : Array.isArray(ids) ? ids
         : motif ? $$('.diptych:not([hidden]) [data-open]').map(a=>a.dataset.open) : shown;
       openWork(id,context,true);
-    } else if (viewer.open) viewer.close();
+    } else if (viewer.open) dismissViewer();
   }
   window.addEventListener('popstate',followAddress);
   for (const a of $$('[data-open]')) a.onclick = e => {
@@ -505,50 +623,57 @@
     if (!isLouise(current)) url.hash = 'oeuvre-'+current;
     try {
       await navigator.clipboard.writeText(url.href);
-      notify('Lien copié');
+      notify(local ? 'Lien local copié' : 'Lien copié');
     } catch {notify(url.href);}
   };
   window.addEventListener('resize',()=>{if (viewer.open) transform();});
+  // Conserver le détail visé sous le pointeur ou entre les deux doigts.
+  const centered = ({clientX,clientY}) => {
+    const r=stage.getBoundingClientRect();
+    return {x:clientX-r.left-r.width/2,y:clientY-r.top-r.height/2};
+  };
+  function magnify(z, to, from=to) {
+    const ratio=Math.max(1,Math.min(5,z))/zoom;
+    transform(z,to.x+(x-from.x)*ratio,to.y+(y-from.y)*ratio);
+  }
   stage.addEventListener('wheel',e=>{
     if (e.ctrlKey) return;
     e.preventDefault();
-    transform(zoom-Math.sign(e.deltaY)*.25);
+    const dy=e.deltaY*(e.deltaMode===1 ? 16 : e.deltaMode===2 ? stage.clientHeight : 1);
+    magnify(zoom*Math.exp(-Math.max(-180,Math.min(180,dy))*.0024),centered(e));
   },{passive:false});
   const pointers = new Map();
-  let origin, distance, pinchZoom, pinching;
+  let origin, pinching;
   const span = () => {
-    const [a,b] = [...pointers.values()];
-    return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
+    const [a,b] = pointers.values();
+    return {x:(a.x+b.x)/2,y:(a.y+b.y)/2,d:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y))};
   };
   stage.onpointerdown = e => {
-    if (e.button!==0) return;
+    if (e.button!==0 || pointers.size>=2) return;
     stage.setPointerCapture(e.pointerId);
-    pointers.set(e.pointerId,e);
-    if (pointers.size===1) {
-      pinching=false;
-      origin={mx:e.clientX,my:e.clientY,x,y};
-    } else if (pointers.size===2) {
-      pinching=true;
-      distance=span();
-      pinchZoom=zoom;
-    }
+    const point=centered(e);
+    pointers.set(e.pointerId,point);
+    pinching=pointers.size===2;
+    if (!pinching) origin=point;
   };
   stage.onpointermove = e => {
-    if (!pointers.has(e.pointerId)) return;
-    pointers.set(e.pointerId,e);
-    if (pointers.size === 2) transform(pinchZoom*span()/distance);
-    else if (!pinching && zoom>1) transform(zoom,origin.x+e.clientX-origin.mx,origin.y+e.clientY-origin.my);
+    const last=pointers.get(e.pointerId);
+    if (!last) return;
+    const before=pointers.size===2 && span();
+    const point=centered(e);
+    pointers.set(e.pointerId,point);
+    if (before) {
+      const after=span();
+      magnify(zoom*after.d/before.d,after,before);
+    } else if (zoom>1) transform(zoom,x+point.x-last.x,y+point.y-last.y);
   };
   stage.onpointercancel = e => pointers.delete(e.pointerId);
   stage.onpointerup = e => {
     if (!pointers.delete(e.pointerId) || pinching) return;
-    const dx=e.clientX-origin.mx, dy=e.clientY-origin.my;
+    const point=centered(e);
+    const dx=point.x-origin.x, dy=point.y-origin.y;
     if (zoom===1 && Math.abs(dx)>Math.max(42,Math.abs(dy)*1.3)) step(-Math.sign(dx));
-    else if (Math.hypot(dx,dy)<6) {
-      const r=stage.getBoundingClientRect();
-      if (zoom>1) transform(1);
-      else transform(2,(r.left+r.width/2-e.clientX),(r.top+r.height/2-e.clientY));
-    }
+    else if (Math.hypot(dx,dy)<6) magnify(zoom>1 ? 1 : 2,point);
   };
 
   document.addEventListener('keydown',e => {
@@ -571,7 +696,9 @@
       if (!sub.hidden) {openWorks(false);worksMenu.focus();}
       else if (nav.classList.contains('open')) {openMenu(false);menu.focus();}
     } else if (dir && hero && (e.target===document.body || e.target.closest('.hero')) && hero.getBoundingClientRect().bottom>0) {
+      e.preventDefault();
       showSlide(slide+dir);
+      if (e.target.closest('.strokes')) $$('.strokes button')[slide].focus();
     } else if (dir && motif && e.target!==motif) {
       showPair(motif.selectedIndex+dir);
     } else if (dir && $('.step-louise')) {

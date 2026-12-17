@@ -13,4 +13,5 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14l4-4M7.5 10 5 12.5A4.6 4.6 0 0 0 11.5 19l2.5-2.5M10 7.5 12.5 5A4.6 4.6 0 0 1 19 11.5L16.5 14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></symbol>
 </svg>

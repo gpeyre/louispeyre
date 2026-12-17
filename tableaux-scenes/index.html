@@ -42,6 +42,7 @@
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
   <symbol id="i-minus" viewBox="0 0 24 24"><path d="M4 12h16"/></symbol>
   <symbol id="i-link" viewBox="0 0 24 24"><path d="M10 14l4-4M7.5 10 5 12.5A4.6 4.6 0 0 0 11.5 19l2.5-2.5M10 7.5 12.5 5A4.6 4.6 0 0 1 19 11.5L16.5 14"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/></symbol>
 </svg>
 
 <a href="#contenu" class="skip">Aller au contenu</a>
@@ -73,7 +74,7 @@
   </div>
 </header>
 <main id="contenu">
-<div class="wrap sub">
+<div class="wrap sub collection">
       <div class="lead">
       <div class="overline"><span class="brush" aria-hidden="true"></span><a class="" href="../tableaux/index.html">Tableaux</a></div>
       <h1>Scènes de vie</h1>
@@ -112,7 +113,7 @@
     </article><article class="card" data-id="1226">
       <a data-open="1226" href="../tableaux/imgs/1226.jpg">
         <div class="art"><img src="../tableaux/imgs/1226.jpg" width="519" height="800" loading="lazy" decoding="async" alt="Un potier en chemise bleue façonne un grand récipient sur son tour, à côté d’un bol plus petit."></div>
-        <div class="card-name"><h2>Le potier - Castelnaudary</h2><p>1954 · 5P</p></div>
+        <div class="card-name"><h2>Le potier – Castelnaudary</h2><p>1954 · 5P</p></div>
       </a>
       <button type="button" class="plain save" aria-label="Ajouter aux favoris" title="Ajouter aux favoris" data-save="1226" aria-pressed="false"><svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-heart"/></svg></button>
     </article><article class="card" data-id="1547">
@@ -136,13 +137,13 @@
     </article><article class="card" data-id="1477">
       <a data-open="1477" href="../tableaux/imgs/1477.jpg">
         <div class="art"><img src="../tableaux/imgs/1477.jpg" width="977" height="800" loading="lazy" decoding="async" alt="Dans une cave aux grands foudres de bois, une silhouette projette une longue ombre depuis le portail entrouvert."></div>
-        <div class="card-name"><h2>Cave au portail entr&#x27;ouvert</h2><p>1971 · 12F</p></div>
+        <div class="card-name"><h2>Cave au portail entr’ouvert</h2><p>1971 · 12F</p></div>
       </a>
       <button type="button" class="plain save" aria-label="Ajouter aux favoris" title="Ajouter aux favoris" data-save="1477" aria-pressed="false"><svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-heart"/></svg></button>
     </article><article class="card" data-id="1637">
       <a data-open="1637" href="../tableaux/imgs/1637.jpg">
         <div class="art"><img src="../tableaux/imgs/1637.jpg" width="966" height="800" loading="lazy" decoding="async" alt="À la lumière du porche, plusieurs personnes manipulent des récipients autour d’une charrette et d’un pressoir."></div>
-        <div class="card-name"><h2>Intérieur de cave - Campagnan</h2><p>1968 · 20P</p></div>
+        <div class="card-name"><h2>Intérieur de cave – Campagnan</h2><p>1968 · 20P</p></div>
       </a>
       <button type="button" class="plain save" aria-label="Ajouter aux favoris" title="Ajouter aux favoris" data-save="1637" aria-pressed="false"><svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-heart"/></svg></button>
     </article>
@@ -150,16 +151,21 @@
       <div class="empty" hidden><h2></h2><p></p><button class="under" id="reset">Effacer les filtres <svg class="icon" width="17" height="17" aria-hidden="true"><use href="#i-x"/></svg></button><a class="primary" href="../oeuvres/index.html">Explorer les œuvres<svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-right"/></svg></a></div>
       <div class="after-gallery">
       <a class="under" href="../oeuvres/index.html">Toutes les œuvres<svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-ne"/></svg></a>
-      <a class="under" href="../tableaux-nus/index.html">Nus<svg class="icon" width="19" height="19" aria-hidden="true"><use href="#i-right"/></svg></a>
+      <a class="next-collection" href="../tableaux-nus/index.html">
+        <span><small>Galerie suivante</small><span>Nus</span></span>
+        <img src="../tableaux/imgs/1654.jpg" width="750" height="581" loading="lazy" decoding="async" alt=""><svg class="icon" width="24" height="24" aria-hidden="true"><use href="#i-right"/></svg>
+      </a>
     </div>
     </div>
 </main>
 <footer class="footer"><div class="wrap">
-      <div class="foot-top"><a class="brand" href="../index.html" aria-label="Louis Peyré, accueil"><img src="../assets/signature.svg" width="145" height="70" alt="L. Peyré"></a>
+      <div class="foot-top">
+        <div class="foot-sign"><a class="brand" href="../index.html" aria-label="Louis Peyré, accueil"><img src="../assets/signature.svg" width="145" height="70" alt="L. Peyré"></a></div>
         <nav aria-label="Pied de page">
-          <a class="" href="../tableaux/index.html">Tableaux</a><a class="" href="../gravures/index.html">Gravures</a>
-          <a class="" href="../sculptures/index.html">Sculptures et poteries</a><a class="" href="../apropos/index.html">Biographie</a>
-          <a class="" href="../apropos/index.html#expositions">Expositions</a><a class="" href="../contact/index.html">Contact</a>
+          <div><a class="" href="../oeuvres/index.html">Toutes les œuvres</a><a class="" href="../tableaux/index.html">Tableaux</a>
+            <a class="" href="../gravures/index.html">Gravures</a><a class="" href="../sculptures/index.html">Sculptures et poteries</a></div>
+          <div><a class="" href="../en-regard/index.html">Peindre et graver</a><a class="" href="../apropos/index.html">Biographie</a>
+            <a class="" href="../apropos/index.html#expositions">Expositions</a><a class="" href="../contact/index.html">Contact</a></div>
         </nav>
         <a href="#haut" class="round" aria-label="Haut de page"><svg class="icon" width="20" height="20" aria-hidden="true"><use href="#i-up"/></svg></a>
       </div>
