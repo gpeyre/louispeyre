@@ -6,9 +6,11 @@
   const {root, page} = document.body.dataset;
   const local = location.protocol === 'file:';
   const href = slug => root + slug + '/' + (local ? 'index.html' : '');
-  const path = (id, dir = 'imgs') => root + 'tableaux/' + dir + '/' + id + '.jpg';
-  const {works, galleries, slides} = window;
-  const byId = new Map(works.map(w => [w.id, w]));
+  const {works, galleries, slides, related, album = []} = window;
+  const byId = new Map([...works,...album].map(w => [w.id, w]));
+  const isLouise = id => id.startsWith('louise-');
+  const path = (id, dir = 'imgs') => isLouise(id) ? 'images/' + byId.get(id).name
+    : root + 'tableaux/' + dir + '/' + id + '.jpg';
   const artTitle = w => w.name || 'Œuvre n° ' + w.id.toUpperCase();
   const join = parts => parts.filter(Boolean).join(' · ');
   const count = n => n + (n > 1 ? ' œuvres' : ' œuvre');
@@ -95,7 +97,7 @@
       setTimeout(() => previous.remove(),motion.matches ? 0 : 680);
       hero.href = img.src;
       hero.dataset.visible = w.id;
-      hero.setAttribute('aria-label','Agrandir ' + artTitle(w));
+      hero.setAttribute('aria-label','Agrandir ' + artTitle(w) + ', ' + w.date);
       const label = document.createElement('em');
       label.textContent = artTitle(w);
       $('.caption-text',hero).replaceChildren(label, w.date ? ', ' + w.date : '');
@@ -106,7 +108,7 @@
   }
   if (hero) {
     hero.dataset.visible = slides[0];
-    hero.setAttribute('aria-label','Agrandir ' + artTitle(byId.get(slides[0])));
+    hero.setAttribute('aria-label','Agrandir ' + $('.caption-text',hero).textContent);
     for (const b of $$('[data-shift]')) b.onclick = () => showSlide(slide + Number(b.dataset.shift));
     let first, dragged = false;
     hero.onpointerdown = e => {first = [e.clientX,e.clientY]; dragged = false;};
@@ -145,6 +147,84 @@
     for (const group of $$('.triptych')) group.hidden = group.id !== swatch.getAttribute('aria-controls');
   };
 
+  // Chaque paire garde une adresse stable au fil de la visite.
+  const motif = $('#motif');
+  const diptychs = $$('.diptych');
+  function showPair(i, sync=true) {
+    const index = wrap(i,diptychs.length);
+    motif.selectedIndex = index;
+    diptychs.forEach((p,n) => p.hidden = n!==index);
+    if (!sync) return;
+    const url = new URL(location.href);
+    url.searchParams.set('motif',motif.value);
+    changeAddress(url);
+  }
+  function restorePair() {
+    if (!motif) return;
+    const slug = new URLSearchParams(location.search).get('motif');
+    showPair(Math.max(0,diptychs.findIndex(p=>p.dataset.motif===slug)),false);
+  }
+  if (motif) {
+    restorePair();
+    motif.onchange = () => showPair(motif.selectedIndex);
+    for (const b of $$('[data-pair]')) b.onclick = () => showPair(motif.selectedIndex+Number(b.dataset.pair));
+  }
+  // L’album indépendant de Louise dispose de sa propre recherche.
+  const albumFilter = $('#album-filter');
+  if (albumFilter) {
+    const photos = $$('.album a').map(link=>({
+      link, source:link.getAttribute('href'),
+      tokens:plainText($('img',link).alt+' '+link.textContent)
+    }));
+    const filterPhotos = (sync=true) => {
+      const term=albumFilter.value.trim();
+      const parts=plainText(term).split(/\s+/);
+      const query=term ? '?' + new URLSearchParams({album:term}) : '';
+      let count=0;
+      for (const {link,source,tokens} of photos) {
+        link.hidden=!parts.every(part=>tokens.includes(part));
+        link.setAttribute('href',source+query);
+        if (!link.hidden) count++;
+      }
+      $('#album-total').textContent=count + (count>1 ? ' images' : ' image');
+      $('#no-photo').hidden=count>0;
+      if (sync) changeAddress(location.pathname+query);
+    };
+    albumFilter.value=new URLSearchParams(location.search).get('album') || '';
+    filterPhotos(false);
+    albumFilter.oninput=()=>filterPhotos();
+    $('#clear-album').onclick=()=>{albumFilter.value='';filterPhotos();albumFilter.focus();};
+  }
+  const louiseLink = $('.louise-big');
+  function nextPhoto(dir) {
+    const control = $('.step-louise').children[dir<0 ? 1 : 3];
+    if (control.href) location.href=control.href;
+  }
+  if (louiseLink) {
+    louiseLink.dataset.open='louise-'+louiseLink.dataset.louise;
+    const term = new URLSearchParams(location.search).get('album');
+    if (term) {
+      const back=$('.louise-label a');
+      const target=new URL(back.href);
+      target.searchParams.set('album',term);
+      back.href=target.href;
+    }
+    let start;
+    louiseLink.addEventListener('touchstart',e=>{
+      start=e.touches.length===1 ? e.touches[0] : null;
+    },{passive:true});
+    louiseLink.addEventListener('touchend',e=>{
+      if (!start) return;
+      const dx=e.changedTouches[0].clientX-start.clientX;
+      const dy=e.changedTouches[0].clientY-start.clientY;
+      if (Math.abs(dx)>Math.max(50,Math.abs(dy)*1.5)) {
+        if (e.cancelable) e.preventDefault();
+        nextPhoto(-Math.sign(dx));
+      }
+      start=null;
+    });
+  }
+
   // Sélection locale
   const saveKey = 'louis-peyre.favoris.v1';
   function loadSaved() {
@@ -169,18 +249,25 @@
   }
   for (const b of $$('[data-save]')) b.onclick = () => {
     const id = b.dataset.save;
-    if (saved.has(id)) saved.delete(id);
-    else saved.add(id);
-    try {localStorage.setItem(saveKey,JSON.stringify([...saved]));}
-    catch {
-      const msg = 'Enregistrement indisponible dans ce navigateur.';
+    const candidate = new Set(saved);
+    if (candidate.has(id)) candidate.delete(id);
+    else candidate.add(id);
+    try {
+      localStorage.setItem(saveKey,JSON.stringify([...candidate]));
+      saved=candidate;
+      refreshSaved();
+    } catch {
+      const msg = 'Impossible d’enregistrer les favoris dans ce navigateur.';
       if (viewer.open) notify(msg);
-      else if ($('#total')) $('#total').textContent = msg;
+      else {
+        const warning = $('#storage-warning');
+        warning.textContent=msg;
+        setTimeout(()=>warning.textContent='',4400);
+      }
     }
-    refreshSaved();
   };
   window.addEventListener('storage',e => {
-    if (e.key === saveKey) {saved = loadSaved(); refreshSaved();}
+    if (e.key === saveKey || e.key === null) {saved = loadSaved(); refreshSaved();}
   });
   window.addEventListener('pageshow', event => {
     if (event.persisted) {saved = loadSaved(); refreshSaved();}
@@ -325,6 +412,7 @@
     y = Math.max(-limitY,Math.min(limitY,ny));
     large.style.transform='translate('+x+'px,'+y+'px) scale('+zoom+')';
     $('#scale').textContent = Math.round(100*zoom)+' %';
+    $('#scale').setAttribute('aria-label',$('#scale').textContent+', réinitialiser le zoom');
     stage.classList.toggle('zoomed', zoom>1);
     $('[data-zoom="-1"]').disabled=zoom<=1;
     $('[data-zoom="1"]').disabled=zoom>=5;
@@ -336,14 +424,23 @@
     large.alt = w.alt || artTitle(w);
     $('#art-name').textContent=artTitle(w);
     const where = document.createElement('a');
-    where.href = href(w.gallery);
-    where.textContent = galleries[w.gallery];
+    const albumView = isLouise(id);
+    where.href = albumView ? href('louise')+'#photo-'+id.slice(7) : href(w.gallery);
+    where.textContent = albumView ? 'Louise Bonfils · Vignettes' : galleries[w.gallery];
+    if (albumView && id===louiseLink?.dataset.open) where.href=$('.louise-label a').href;
     const info = join([w.date,w.size]);
     $('.art-info').replaceChildren(where,info ? ' · '+info : '');
+    if (related[id] && !motif) {
+      const compare=document.createElement('a');
+      compare.href=href('en-regard')+'?motif='+related[id];
+      compare.textContent=w.gallery==='gravures' ? 'Voir avec le tableau' : 'Voir avec la gravure';
+      $('.art-info').append(' · ', compare);
+    }
     $('.place').textContent = pad(sequence.indexOf(id)+1)+' / '+pad(sequence.length);
     const btn = $('[data-save]',viewer);
-    btn.dataset.save = id;
-    markSaved(btn);
+    btn.hidden=albumView;
+    btn.dataset.save=albumView ? '' : id;
+    if (!albumView) markSaved(btn);
     $$('[data-step]').forEach(b=>b.hidden=sequence.length<2);
     $('.toast').textContent='';
     transform(1,0,0);
@@ -354,13 +451,15 @@
   }
   function openWork(id,list,fromURL=false) {
     if (!byId.has(id)) return;
-    sequence = list && list.includes(id) ? list : works.filter(w => w.gallery === byId.get(id).gallery).map(w=>w.id);
+    if (isLouise(id)) sequence = album.map(w=>w.id);
+    else if (list && list.includes(id)) sequence=list;
+    else sequence = works.filter(w => w.gallery === byId.get(id).gallery).map(w=>w.id);
     if (!viewer.open) {
       originalHash = location.hash.startsWith('#oeuvre-') ? '' : location.hash;
       viewer.showModal();
     }
     display(id);
-    if (!fromURL) changeAddress('#oeuvre-'+id,true,{lightbox:true});
+    if (!fromURL) changeAddress('#oeuvre-'+id,true,{lightbox:true,ids:sequence===slides ? 'slides' : sequence});
   }
   function step(n) {
     if (!viewer.open || sequence.length<2) return;
@@ -379,14 +478,19 @@
   }
   function followAddress() {
     const id = location.hash.startsWith('#oeuvre-') && location.hash.slice(8);
-    if (id && byId.has(id)) openWork(id,shown,true);
-    else if (viewer.open) viewer.close();
+    restorePair();
+    if (id && byId.has(id)) {
+      const ids=history.state?.ids;
+      const context=ids === 'slides' ? slides : Array.isArray(ids) ? ids
+        : motif ? $$('.diptych:not([hidden]) [data-open]').map(a=>a.dataset.open) : shown;
+      openWork(id,context,true);
+    } else if (viewer.open) viewer.close();
   }
   window.addEventListener('popstate',followAddress);
   for (const a of $$('[data-open]')) a.onclick = e => {
     if (!standardClick(e)) return;
     e.preventDefault();
-    const group = a.closest('.triptych');
+    const group = a.closest('.triptych,.diptych');
     const ids = group ? $$('[data-open]',group).map(link=>link.dataset.open) : shown;
     openWork(a.dataset.open,ids);
   };
@@ -396,8 +500,9 @@
   for (const b of $$('[data-zoom]')) b.onclick = () => transform(zoom+Number(b.dataset.zoom)*.5);
   $('#scale').onclick = () => transform(1);
   $('#copy').onclick = async () => {
-    const url = new URL(href(byId.get(current).gallery),location.href);
-    url.hash = 'oeuvre-'+current;
+    const url = isLouise(current) ? new URL('target'+current.slice(7)+'.html',location.href)
+      : new URL(href(byId.get(current).gallery),location.href);
+    if (!isLouise(current)) url.hash = 'oeuvre-'+current;
     try {
       await navigator.clipboard.writeText(url.href);
       notify('Lien copié');
@@ -450,7 +555,15 @@
     if (e.altKey || e.metaKey || e.ctrlKey || search.open && !viewer.open) return;
     const dir = e.key==='ArrowLeft' ? -1 : e.key==='ArrowRight' ? 1 : 0;
     if (viewer.open) {
-      if (dir) {e.preventDefault();step(dir);}
+      const vertical = e.key==='ArrowUp' ? -1 : e.key==='ArrowDown' ? 1 : 0;
+      if (zoom>1 && (dir || vertical)) {
+        e.preventDefault();
+        transform(zoom,x-dir*stage.clientWidth*.15,y-vertical*stage.clientHeight*.15);
+      } else if (dir) {e.preventDefault();step(dir);}
+      if (e.key==='PageUp' || e.key==='PageDown') {
+        e.preventDefault();
+        step(e.key==='PageUp' ? -1 : 1);
+      }
       if (e.key==='+' || e.key==='=') transform(zoom+.5);
       if (e.key==='-') transform(zoom-.5);
       if (e.key==='0') transform(1);
@@ -459,9 +572,10 @@
       else if (nav.classList.contains('open')) {openMenu(false);menu.focus();}
     } else if (dir && hero && (e.target===document.body || e.target.closest('.hero')) && hero.getBoundingClientRect().bottom>0) {
       showSlide(slide+dir);
+    } else if (dir && motif && e.target!==motif) {
+      showPair(motif.selectedIndex+dir);
     } else if (dir && $('.step-louise')) {
-      const control = $('.step-louise').children[dir<0 ? 1 : 3];
-      if (control.href) location.href=control.href;
+      nextPhoto(dir);
     }
   });
   followAddress();

@@ -1,0 +1,34 @@
+[
+  {
+    "slug": "balcon", "titre": "Le balcon parisien", "tableau": "1445", "gravure": "897",
+    "texte": "Au premier plan, les mêmes volutes de fer forgé. Dans la gravure, les branches nues laissent voir la rue. Sur la toile, les arbres roux la recouvrent presque entièrement."
+  },
+  {
+    "slug": "lau", "titre": "Le Lau à la nuit tombée", "tableau": "1370", "gravure": "1002",
+    "texte": "Dans le tableau, le cadre de la fenêtre découpe la vallée. Dans la gravure, le regard plonge directement entre les toits. Une même lumière vive perce au creux des montagnes."
+  },
+  {
+    "slug": "grues", "titre": "Les grues de Sète", "tableau": "1386", "gravure": "931",
+    "texte": "D’une rive à l’autre, les grues se détachent sur le ciel. La couleur rassemble les hangars en grandes masses ocre. Le trait s’attarde sur chaque traverse métallique."
+  },
+  {
+    "slug": "filets", "titre": "Les filets de pêche", "tableau": "1523", "gravure": "2057",
+    "texte": "Sur les bords de l’étang de Thau, les filets forment un long rideau brun. À la Pointe Courte, les perches s’entrecroisent au-dessus des barques et la maille se dessine fil à fil."
+  },
+  {
+    "slug": "plaine", "titre": "Le ciel de Beauce", "tableau": "566", "gravure": "974",
+    "texte": "À Paray-Douaville, la ligne des maisons sépare la terre du ciel. Dans l’estampe, un arc blanc traverse les hachures de la pluie et rejoint les sillons du champ."
+  },
+  {
+    "slug": "cave", "titre": "La lumière de la cave", "tableau": "1477", "gravure": "950",
+    "texte": "L’échelle oblique, les grands tonneaux, la silhouette à contre-jour. Le même rai de lumière glisse sur le sol, doré sur la toile, blanc sur la feuille."
+  },
+  {
+    "slug": "cuisine", "titre": "À la cuisine", "tableau": "1323", "gravure": "935",
+    "texte": "La chaise vide et la table à carreaux nous invitent à entrer. Dans la gravure, plusieurs personnes se réunissent autour de la table. Dans le tableau, une seule figure nous tourne le dos."
+  },
+  {
+    "slug": "vignes", "titre": "Entre les rangs de vigne", "tableau": "2065", "gravure": "934",
+    "texte": "Les rangs de vigne guident le regard vers la colline. Dans le tableau, on découvre les travailleurs de loin. La gravure nous place juste derrière l’homme et son cheval."
+  }
+]

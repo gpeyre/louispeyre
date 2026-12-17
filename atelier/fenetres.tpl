@@ -1,3 +1,4 @@
+<div role="status" id="storage-warning" class="toast"></div>
 <dialog id="search" aria-labelledby="search-title">
   <div class="panel-top">
     <h2 id="search-title">Rechercher une œuvre</h2>

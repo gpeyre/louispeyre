@@ -61,7 +61,7 @@ def nav_link(slug, label, active, css=''):
     return f'<a class="{css}" href="{page_url(slug)}"{current}>{label}</a>'
 
 def header(active):
-    selected = active in ('tableaux','oeuvres') or active in galleries
+    selected = active in ('tableaux','oeuvres','en-regard') or active in galleries
     return f'''<a href="#contenu" class="skip">Aller au contenu</a>
 <header class="masthead">
   <div class="wrap mast">
@@ -76,6 +76,7 @@ def header(active):
           {nav_link('gravures','Gravures',active)}
           {nav_link('sculptures','Sculptures et poteries',active)}
           {nav_link('#palette','Par couleur',None,'enhanced')}
+          {nav_link('en-regard','Peindre et graver',active)}
         </div>
       </div>
       {nav_link('apropos','Biographie',active,'main-link')}
@@ -124,10 +125,14 @@ for slug in galleries:
         works[key] = dict(id=key, name=clean(row['name']), date=clean(row['date']),size=clean(row['size']),
                           gallery=slug, width=w, height=h, alt=descriptions.get(key,''))
         groups[slug].append(key)
+motifs = json.loads(read('motifs.json'))
+related = {pair[k]:pair['slug'] for pair in motifs for k in ('tableau','gravure')}
+assert set(related).issubset(works)
 slides = ['773','1093','1585','1134','797','1272']
 data = f'''window.works = {encode(list(works.values()))};
 window.galleries = {encode(galleries)};
 window.slides = {encode(slides)};
+window.related = {encode(related)};
 '''
 write('assets/catalogue.js', data)
 icons = read('icones.svg')
@@ -169,6 +174,7 @@ def page(slug, title, main, description='', picture='773', file=None):
   <script>document.documentElement.classList.add('js')</script>
   {'<noscript><style>.saved-link{display:none}</style></noscript>' if slug=='favoris' else ''}
   <script defer src="@@assets/catalogue.js"></script>
+  {f'<script defer src="@@assets/album.js"></script>' if slug=='louise' and 'target' in file else ''}
   <script defer src="@@assets/site.js"></script>
 </head>
 <body data-root="@@" data-page="{slug}">
@@ -196,12 +202,12 @@ def work_photo(key, lazy=True, alt=True):
 def paint(label=''):
     return f'<span class="brush" aria-hidden="true"></span>{label}'
 
-def thumb(slug,key=None,pos='50% 50%'):
+def thumb(slug,key=None,pos='50% 50%',tag='h3'):
     key = key or covers[slug]
     count = len(groups[slug])
     return f'''<a class="theme" href="{page_url(slug)}">
       <div class="theme-photo" style="--pos:{pos}">{work_photo(key,alt=False)}</div>
-      <div class="theme-caption"><h3>{escape(galleries[slug])}</h3>{icon('ne',22)}</div>
+      <div class="theme-caption"><{tag}>{escape(galleries[slug])}</{tag}>{icon('ne',22)}</div>
       <span class="count">{count} œuvres</span>
     </a>'''
 
@@ -214,7 +220,7 @@ def carousel():
     return f'''<section class="wrap home-themes" id="galeries" aria-labelledby="genres">
      <div class="row-title"><h2 id="genres">Les galeries</h2>
        <div class="rail-tools">
-        {more('oeuvres','Toutes les œuvres')}
+        <a class="under color-link enhanced" href="#palette"><span aria-hidden="true"><i></i><i></i><i></i></span>Explorer par couleur{icon('down',17)}</a>
         {button('left','Galeries précédentes','data-rail="-1" aria-controls="themes"')}
         {button('right','Galeries suivantes','data-rail="1" aria-controls="themes"')}
        </div>
@@ -237,8 +243,8 @@ def palette():
         photos = []
         for key in ids:
             w = works[key]
-            photos.append(f'''<a href="@@tableaux/imgs/{key}.jpg" data-open="{key}" style="--ratio:{w['width']/w['height']:.5f}" title="{escape(work_name(key))}">
-              {work_photo(key)}<span class="sr">{escape(work_name(key))}</span></a>''')
+            photos.append(f'''<a href="@@tableaux/imgs/{key}.jpg" data-open="{key}" style="--ratio:{w['width']/w['height']:.5f}" >
+              {work_photo(key)}<span class="color-label">{escape(work_name(key))}<small>{escape(w['date'])}</small></span></a>''')
         panels.append(f'''<div id="color-{i}" class="triptych" {'hidden' if i else ''}>
             <div class="triptych-art">{join(photos)}</div>
             <p><strong>{name}</strong> {line}</p>
@@ -254,6 +260,50 @@ def palette():
       </div>
     </section>'''
 
+def parallels():
+    """Un parcours de huit motifs, chaque paire a sa propre adresse."""
+    chapters = []
+    panels = []
+    for n, pair in enumerate(motifs):
+        a,b = pair['tableau'],pair['gravure']
+        slug = pair['slug']
+        chapters.append(f'''<option value="{slug}">{n+1:02} · {escape(pair['titre'])}</option>''')
+        photos = []
+        for label, key in [('Tableau',a),('Gravure',b)]:
+            w = works[key]
+            photos.append(f'''<figure>
+              <a class="detail" data-open="{key}" href="@@tableaux/imgs/{key}.jpg">
+                {work_photo(key, lazy=n>0)}<span class="round">{icon("expand",18)}</span>
+              </a>
+              <figcaption>
+                <span>{label} &nbsp;·&nbsp; {escape(w["date"])}</span>
+                <strong>{escape(work_name(key))}</strong>
+              </figcaption>
+            </figure>''')
+        panels.append(f'''<article class="diptych" id="motif-{slug}" data-motif="{slug}">
+          <div class="duo">{join(photos)}</div>
+          <div class="observation">
+            <h2>{escape(pair['titre'])}</h2><p>{escape(pair['texte'])}</p>
+          </div>
+        </article>''')
+    return f'''<div class="wrap pairs sub">
+      <div class="pair-heading">
+        {lead('Œuvres en regard','Peindre et graver')}
+        <div class="pair-nav enhanced">
+          {button("left","Motif précédent",'data-pair="-1"')}
+          <label><span class="sr">Choisir un motif</span>
+            <select id="motif">{join(chapters)}</select>{icon("down",16)}</label>
+          {button("right","Motif suivant",'data-pair="1"')}
+        </div>
+      </div>
+      <div id="comparisons" aria-live="polite">
+        {join(panels)}
+      </div>
+      <div class="after-gallery">
+        {more('tableaux','Les tableaux')}{more('gravures','Les gravures')}
+      </div>
+    </div>'''
+
 def home():
     key=slides[0]
     intro = text('index').replace('oeuvres','œuvres').replace('1923-2012','1923–2012')
@@ -261,7 +311,7 @@ def home():
         intro=intro.replace('('+slug+'/)','('+page_url(slug)+')')
     intro=linked(intro)
     return f'''<section class="hero" aria-label="Sélection d’œuvres" aria-roledescription="carrousel">
-    <a class="panorama" href="@@tableaux/imgs/{key}.jpg" aria-label="Agrandir l’œuvre" data-hero>
+    <a class="panorama" href="@@tableaux/imgs/{key}.jpg" aria-label="Agrandir {escape(work_name(key))}, {escape(works[key]['date'])}" data-hero>
       {work_photo(key,False)}
       <span class="hero-caption" aria-live="polite">
         <span class="caption-text"><em>{work_name(key)}</em>, {works[key]['date']}</span>
@@ -306,8 +356,11 @@ def lead(crumb,title,label=''):
 def gallery_index():
     n_paintings = sum(len(groups[slug]) for slug in paintings)
     return f'''<div class="wrap sub">
-      {lead(nav_link("oeuvres","Œuvres",None),"Tableaux",f"{n_paintings} tableaux réunis en {len(paintings)} galeries thématiques.")}
-      <div class="index-themes">{join(thumb(slug, pos='50% 16%' if slug=='tableaux-portraits' else '50% 50%') for slug in paintings)}</div>
+      <div class="intro-pair">
+        {lead(nav_link("oeuvres","Œuvres",None),"Tableaux",f"{n_paintings} tableaux réunis en {len(paintings)} galeries thématiques.")}
+        {more('en-regard','Peindre et graver')}
+      </div>
+      <div class="index-themes">{join(thumb(slug, tag='h2', pos='50% 16%' if slug=='tableaux-portraits' else '50% 50%') for slug in paintings)}</div>
       <div class="bottom-link">{more('oeuvres?galerie=tableaux','Voir tous les tableaux','primary','right')}</div>
     </div>'''
 
@@ -349,8 +402,11 @@ def collection(slug):
       {more(next_slug,escape(galleries[next_slug]),'under','right')}
     </div>''' if next_slug else ''
     fav_note='Votre sélection est enregistrée dans ce navigateur.' if slug=='favoris' else ''
+    lead_html = lead(crumb,title,fav_note)
+    if slug == 'gravures':
+        lead_html = f'''<div class="intro-pair">{lead_html}{more('en-regard','Peindre et graver')}</div>'''
     return f'''<div class="wrap sub">
-      {lead(crumb,title,fav_note)}
+      {lead_html}
       {'<noscript>Activez JavaScript pour consulter vos favoris.</noscript>' if is_all and slug=="favoris" else ""}
       <div class="catalog-tools enhanced">
         <div class="search-small">{icon('search',20)}<input type="search" aria-label="Filtrer les œuvres" id="query" placeholder="Rechercher…"></div>
@@ -406,7 +462,7 @@ def biography():
         <div class="expo-row"><h3>Expositions collectives</h3>{listing(collective)}</div>
         <div class="expo-row"><h3>Expositions permanentes</h3><p>{linked(current.strip())}</p></div>
       </section>
-      <div class="licence"><a rel="license" href="http://creativecommons.org/licenses/by/4.0/" aria-label="Licence Creative Commons Attribution">CC BY 4.0</a><p>{licence}</p></div>
+      <div class="licence"><a rel="license" href="http://creativecommons.org/licenses/by/4.0/" aria-label="CC BY 4.0, licence Creative Commons Attribution">CC BY 4.0</a><p>{licence}</p></div>
     </div>'''
 
 def contact():
@@ -424,12 +480,16 @@ def contact():
 
 def build_louise():
     files=json.loads(read('louise.json'))
+    captions=json.loads(read('louise-alt.json')) if (SRC/'louise-alt.json').exists() else {}
     thumbs=[]
+    album=[]
     for i,filename in enumerate(files):
         with Image.open(ROOT / 'louise/images' / filename) as im:
             w,h=im.size
+        album.append(dict(id=f'louise-{i}',name=filename,width=w,height=h,alt=captions.get(filename,filename)))
+        caption=escape(captions.get(filename,f'Louise Bonfils, image {filename}'))
         thumbs.append(f'''<a href="target{i}.html" id="photo-{i}"><img width="{w}" height="{h}" loading="lazy"
-          src="thumbnails/{filename}" alt="Louise Bonfils, image {filename}"><span>{filename}</span></a>''')
+          src="thumbnails/{filename}" alt="{caption}"><span>{filename}</span></a>''')
         def target(n,label,arrow=''):
             ic=icon(arrow,19) if arrow else ''
             contents=ic+label if n<i else label+ic
@@ -438,18 +498,26 @@ def build_louise():
             return f'<a href="target{n}.html">{contents}</a>'
         title=f'Louise Bonfils — {filename}'
         viewer=f'''<div class="wrap louise-photo">
-          <div class="louise-label"><h1>Louise Bonfils</h1><a class="under" href="index.html#photo-{i}">{icon("grid",18)}Vignettes</a></div>
-          <a class="louise-big" href="images/{filename}"><img src="images/{filename}" width="{w}" height="{h}" alt="{title}"></a>
+          <div class="louise-label"><h1>Louise Bonfils</h1><a class="under" href="./index.html#photo-{i}">{icon("grid",18)}Vignettes</a></div>
+          <a class="louise-big" href="images/{filename}" data-louise="{i}"><img src="images/{filename}" width="{w}" height="{h}" alt="{caption}"><span class="round">{icon("expand",18)}</span></a>
           <nav aria-label="Parcourir l’album" class="step-louise">
             {target(0,"Première")}{target(i-1,"Photo précédente","left")}
-            <span>{filename}</span>{target(i+1,"Photo suivante","right")}{target(len(files)-1,"Dernière")}
+            <span class="louise-index">{filename}<small>{i+1} / {len(files)}</small></span>{target(i+1,"Photo suivante","right")}{target(len(files)-1,"Dernière")}
           </nav></div>'''
-        page('louise',title,viewer,'Album de Louise Bonfils, image '+filename,'louise/images/'+filename,f'louise/target{i}.html')
+        page('louise',title,viewer,captions.get(filename,'Album de Louise Bonfils, image '+filename),'louise/images/'+filename,f'louise/target{i}.html')
+    write('assets/album.js', 'window.album = ' + encode(album) + ';\n')
     main=f'''<div class="wrap sub louise">{lead('Album &nbsp; · &nbsp; 250 images','Louise Bonfils','Cliquez sur une photo pour obtenir une vue agrandie.')}
-      <div class="album">{join(thumbs)}</div></div>'''
+      <div class="album-tools enhanced">
+        <label class="search-small">{icon('search',20)}<input type="search" aria-label="Rechercher dans l’album de Louise Bonfils" id="album-filter" placeholder="Rechercher dans l’album…"></label>
+        <span id="album-total" role="status">{len(files)} images</span>
+      </div>
+      <div class="album">{join(thumbs)}</div>
+      <div class="empty" id="no-photo" hidden><h2>Aucune image trouvée</h2>
+      <p>Essayez un autre mot, une couleur ou un numéro de photo.</p><button class="under" id="clear-album">Effacer la recherche {icon('x',17)}</button></div></div>'''
     page('louise','Louise Bonfils',main,'Les 250 images de l’album de Louise Bonfils.','louise/images/001.jpg')
 
 page('', 'Louis Peyré', home())
+page('en-regard','Peindre et graver',parallels(),'Huit motifs à découvrir côte à côte dans les tableaux et les gravures de Louis Peyré.','1445')
 page('tableaux','Tableaux',gallery_index(),'Les onze galeries thématiques des tableaux de Louis Peyré.','104')
 page('oeuvres','Toutes les œuvres',collection('oeuvres'))
 page('favoris','Mes favoris',collection('favoris'))
