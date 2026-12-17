@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 174 84">
+  <title>L. Peyré</title>
+  <defs>
+    <filter id="bristle" x="-4%" y="-8%" width="108%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency=".43 .53" numOctaves="3" seed="33" result="tooth"/>
+      <feDisplacementMap in="SourceGraphic" in2="tooth" scale="2.1" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </defs>
+  <g fill="#182935" filter="url(#bristle)" transform="translate(-1 0) skewX(-5)">
+    <path d="M25 25 Q28 20 29 24 C30 33 26 49 23 55 L26 54 C31 53 38 49 42 50 L41 52 C37 53 26 59 20 61 L15 63 10 62 12 59 19 56 C24 44 26 25 25 25Z M36 57 l3 -2 2 3 -2 3 -4 -1Z"/>
+    <path d="M36 28C44 20 65 4 79 5 88 4 92 14 88 24 83 35 67 43 51 46L49 61 46 69 44 66 44 61 47 45 45 46 45 43 48 41C49 33 50 23 54 21 L56 24 52 41C67 37 78 30 82 20 89 2 68 10 58 16L45 25 39 28 36 31Z M50 23L46 42 46 37Z"/>
+    <path fill-rule="evenodd" d="M70 52C68 60 70 64 79 59L83 57C82 62 71 68 67 64C60 59 67 42 75 40 86 35 90 45 81 49L72 52ZM72 49Q86 44 80 43Q76 43 72 49Z"/>
+    <path d="M90 41 Q93 38 96 41L101 53 C106 48 105 40 109 40 Q112 40 110 46C106 61 95 71 76 77L70 78C80 74 94 65 97 58Z M116 40 L120 39 121 44 Q131 35 139 40 L137 44 C126 44 122 48 119 56 L116 59 113 58Z"/>
+    <path fill-rule="evenodd" d="M144 50C141 58 145 60 158 54L156 58Q148 64 142 62C134 60 139 44 148 39 155 34 162 37 158 42 Q156 47 144 50ZM146 47Q158 43 155 40Q150 40 146 47Z M151 32 L162 20Q169 18 166 24 L153 33Z"/>
+  </g>
+</svg>
